@@ -1,0 +1,17 @@
+{
+  "name": "resume-builder",
+  "version": "1.0.0",
+  "description": "Modern Interactive Resume Builder with Live PDF Generation",
+  "scripts": {
+    "dev": "npx -y http-server -p 3000 -o"
+  },
+  "keywords": [
+    "resume",
+    "cv",
+    "builder",
+    "pdf",
+    "html2pdf"
+  ],
+  "author": "",
+  "license": "ISC"
+}

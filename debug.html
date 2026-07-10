@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Debug</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<script>
+// Simulate the top-level code from app.js
+try {
+  console.log('Step 1: window.supabase =', typeof window.supabase);
+  
+  const supabaseUrl = 'https://gstqzflhkbwoqrrfcnrt.supabase.co';
+  const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdzdHF6Zmxoa2J3b3FycmZjbnJ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI2MDQ2MDksImV4cCI6MjA5ODE4MDYwOX0.crIzF1R5MmiTQSUMh2jeBB_HRPeuuIUgee3DcmYeHaw';
+  const supabaseClient = window.supabase ? window.supabase.createClient(supabaseUrl, supabaseKey) : null;
+  console.log('Step 2: supabaseClient =', supabaseClient ? 'created' : 'null');
+
+  // Test getElementById for key elements
+  const btn = document.getElementById('btn-load-sample');
+  console.log('Step 3: btn-load-sample =', btn);
+  
+  console.log('All steps OK');
+} catch(e) {
+  console.error('ERROR:', e.message, e.stack);
+  document.body.innerHTML = '<pre style="color:red">ERROR: ' + e.message + '\n\n' + e.stack + '</pre>';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ResumeForge - Modern Interactive Resume Builder</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- html2pdf.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- Supabase JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="header-logo">
+      <div class="logo-icon"><i class="fa-solid fa-file-invoice"></i></div>
+      <div class="logo-text">Resume<span>Forge</span></div>
+    </div>
+    <div class="header-actions">
+      <button id="btn-load-sample" class="btn btn-secondary">
+        <i class="fa-solid fa-magic-wand-sparkles"></i> Load Sample
+      </button>
+      <button id="btn-export" class="btn btn-secondary">
+        <i class="fa-solid fa-download"></i> Backup JSON
+      </button>
+      <label for="import-file" class="btn btn-secondary btn-file-label">
+        <i class="fa-solid fa-upload"></i> Restore JSON
+      </label>
+      <input type="file" id="import-file" accept=".json" style="display: none;">
+      <button id="btn-clear" class="btn btn-danger">
+        <i class="fa-solid fa-trash-can"></i> Clear All
+      </button>
+      <div id="auth-status-container" class="auth-status-container"></div>
+    </div>
+  </header>
+
+  <!-- Main App Workspace -->
+  <main class="app-container">
+    
+    <!-- Left Column: Form Editor -->
+    <section class="editor-section">
+      <div class="section-title-bar">
+        <h2><i class="fa-solid fa-pen-to-square"></i> Enter Details</h2>
+        <span class="badge">Live Sync Active</span>
+      </div>
+
+      <div class="accordion">
+        
+        <!-- 1. Personal Details -->
+        <div class="accordion-item active">
+          <button class="accordion-header">
+            <span><i class="fa-solid fa-user"></i> Personal Details</span>
+            <i class="fa-solid fa-chevron-up icon-arrow"></i>
+          </button>
+          <div class="accordion-content">
+            <div class="form-grid">
+              <div class="form-group col-span-2">
+                <label for="input-fullname">Full Name</label>
+                <input type="text" id="input-fullname" placeholder="John Doe">
+              </div>
+              <div class="form-group col-span-2">
+                <label for="input-jobtitle">Professional Title</label>
+                <input type="text" id="input-jobtitle" placeholder="Senior Software Engineer">
+              </div>
+              <div class="form-group">
+                <label for="input-email">Email Address</label>
+                <input type="email" id="input-email" placeholder="john.doe@example.com">
+              </div>
+              <div class="form-group">
+                <label for="input-phone">Phone Number</label>
+                <input type="tel" id="input-phone" placeholder="+1 (555) 019-2834">
+              </div>
+              <div class="form-group">
+                <label for="input-location">Location</label>
+                <input type="text" id="input-location" placeholder="San Francisco, CA">
+              </div>
+              <div class="form-group">
+                <label for="input-website">Website / Portfolio</label>
+                <input type="url" id="input-website" placeholder="portfolio.dev">
+              </div>
+              <div class="form-group col-span-2">
+                <label for="input-linkedin">LinkedIn Profile</label>
+                <input type="text" id="input-linkedin" placeholder="linkedin.com/in/johndoe">
+              </div>
+              <div class="form-group col-span-2">
+                <label>Profile Picture</label>
+                <div class="photo-upload-container">
+                  <div class="photo-preview" id="photo-preview-placeholder">
+                    <i class="fa-solid fa-camera"></i>
+                  </div>
+                  <div class="photo-upload-controls">
+                    <label for="input-photo" class="btn btn-small btn-secondary">Choose Photo</label>
+                    <input type="file" id="input-photo" accept="image/*" style="display:none;">
+                    <button type="button" id="btn-remove-photo" class="btn btn-small btn-danger" style="display:none;">Remove</button>
+                    <p class="upload-tip">Supports JPG, PNG (Max 1MB). Recommended: Square aspect ratio.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group col-span-2">
+                <label for="input-summary">Professional Summary</label>
+                <textarea id="input-summary" rows="4" placeholder="Brief statement summarizing your experience, key achievements, and career goals..."></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Work Experience -->
+        <div class="accordion-item">
+          <button class="accordion-header">
+            <span><i class="fa-solid fa-briefcase"></i> Work Experience</span>
+            <i class="fa-solid fa-chevron-down icon-arrow"></i>
+          </button>
+          <div class="accordion-content">
+            <div id="experience-list" class="dynamic-list">
+              <!-- Dynamically populated -->
+            </div>
+            <button id="btn-add-experience" class="btn btn-outline btn-add">
+              <i class="fa-solid fa-plus"></i> Add Experience
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Education -->
+        <div class="accordion-item">
+          <button class="accordion-header">
+            <span><i class="fa-solid fa-graduation-cap"></i> Education</span>
+            <i class="fa-solid fa-chevron-down icon-arrow"></i>
+          </button>
+          <div class="accordion-content">
+            <div id="education-list" class="dynamic-list">
+              <!-- Dynamically populated -->
+            </div>
+            <button id="btn-add-education" class="btn btn-outline btn-add">
+              <i class="fa-solid fa-plus"></i> Add Education
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. Projects -->
+        <div class="accordion-item">
+          <button class="accordion-header">
+            <span><i class="fa-solid fa-code"></i> Projects</span>
+            <i class="fa-solid fa-chevron-down icon-arrow"></i>
+          </button>
+          <div class="accordion-content">
+            <div id="projects-list" class="dynamic-list">
+              <!-- Dynamically populated -->
+            </div>
+            <button id="btn-add-project" class="btn btn-outline btn-add">
+              <i class="fa-solid fa-plus"></i> Add Project
+            </button>
+          </div>
+        </div>
+
+        <!-- 5. Skills -->
+        <div class="accordion-item">
+          <button class="accordion-header">
+            <span><i class="fa-solid fa-screwdriver-wrench"></i> Skills</span>
+            <i class="fa-solid fa-chevron-down icon-arrow"></i>
+          </button>
+          <div class="accordion-content">
+            <div class="skills-tag-input-container">
+              <div class="form-group">
+                <label for="input-skill-name">Add Skill</label>
+                <div class="skill-input-row">
+                  <input type="text" id="input-skill-name" placeholder="e.g. JavaScript, AWS, Project Management">
+                  <select id="input-skill-level">
+                    <option value="Advanced">Advanced</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Beginner">Beginner</option>
+                  </select>
+                  <button id="btn-add-skill" class="btn btn-primary"><i class="fa-solid fa-plus"></i></button>
+                </div>
+              </div>
+              <div class="skills-container" id="skills-list">
+                <!-- Dynamically populated tags -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. Languages -->
+        <div class="accordion-item">
+          <button class="accordion-header">
+            <span><i class="fa-solid fa-language"></i> Languages</span>
+            <i class="fa-solid fa-chevron-down icon-arrow"></i>
+          </button>
+          <div class="accordion-content">
+            <div id="languages-list" class="dynamic-list">
+              <!-- Dynamically populated -->
+            </div>
+            <button id="btn-add-language" class="btn btn-outline btn-add">
+              <i class="fa-solid fa-plus"></i> Add Language
+            </button>
+          </div>
+        </div>
+
+        <!-- 7. Certifications -->
+        <div class="accordion-item">
+          <button class="accordion-header">
+            <span><i class="fa-solid fa-award"></i> Certifications</span>
+            <i class="fa-solid fa-chevron-down icon-arrow"></i>
+          </button>
+          <div class="accordion-content">
+            <div id="certifications-list" class="dynamic-list">
+              <!-- Dynamically populated -->
+            </div>
+            <button id="btn-add-certification" class="btn btn-outline btn-add">
+              <i class="fa-solid fa-plus"></i> Add Certification
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Right Column: Live Preview & Tools -->
+    <section class="preview-section">
+      
+      <!-- Preview Controls Toolbar -->
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <span class="toolbar-label">Template:</span>
+          <div class="template-selector">
+            <button id="btn-tmpl-plain" class="btn-toggle active" data-template="plain">
+              <i class="fa-solid fa-align-left"></i> Classic Plain
+            </button>
+            <button id="btn-tmpl-modern" class="btn-toggle" data-template="modern">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Modern Accent
+            </button>
+          </div>
+        </div>
+
+        <div class="toolbar-group theme-color-group" style="display: none;" id="color-picker-container">
+          <span class="toolbar-label">Color:</span>
+          <div class="color-options">
+            <button class="color-circle active" style="background-color: #2563eb;" data-color="#2563eb"></button>
+            <button class="color-circle" style="background-color: #0d9488;" data-color="#0d9488"></button>
+            <button class="color-circle" style="background-color: #7c3aed;" data-color="#7c3aed"></button>
+            <button class="color-circle" style="background-color: #db2777;" data-color="#db2777"></button>
+            <button class="color-circle" style="background-color: #ea580c;" data-color="#ea580c"></button>
+            <button class="color-circle" style="background-color: #1e293b;" data-color="#1e293b"></button>
+          </div>
+        </div>
+
+        <button id="btn-download-pdf" class="btn btn-primary download-pdf-btn">
+          <i class="fa-solid fa-file-pdf"></i> Download PDF
+        </button>
+      </div>
+
+      <!-- A4 Page Container wrapper -->
+      <div class="canvas-viewport">
+        <div class="a4-page" id="resume-preview-canvas">
+          <!-- The content here will be completely dynamically populated by JS based on templates -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Auth Modal Overlay -->
+  <div id="auth-modal-overlay" class="auth-modal-overlay">
+    <div class="auth-modal">
+      <button id="btn-close-auth" class="auth-close-btn"><i class="fa-solid fa-xmark"></i></button>
+      
+      <div class="auth-tabs">
+        <button id="tab-signin" class="auth-tab-btn active">Sign In</button>
+        <button id="tab-signup" class="auth-tab-btn">Sign Up</button>
+      </div>
+      
+      <div class="auth-form-container">
+        <!-- Sign In Form -->
+        <form id="auth-signin-form" class="auth-form active">
+          <h3 class="auth-title">Welcome Back</h3>
+          <p class="auth-subtitle">Sign in to download your resume</p>
+          
+          <div class="auth-message error-msg" id="signin-error" style="display: none;"></div>
+          <div class="auth-message success-msg" id="signin-success" style="display: none;"></div>
+          
+          <div class="auth-input-group">
+            <label for="signin-email">Email Address</label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-envelope input-icon"></i>
+              <input type="email" id="signin-email" placeholder="you@example.com" required autocomplete="username">
+            </div>
+          </div>
+          
+          <div class="auth-input-group">
+            <label for="signin-password">Password</label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-lock input-icon"></i>
+              <input type="password" id="signin-password" placeholder="••••••••" required autocomplete="current-password">
+            </div>
+          </div>
+          
+          <button type="submit" id="btn-submit-signin" class="btn btn-primary auth-submit-btn">
+            Sign In
+          </button>
+        </form>
+        
+        <!-- Sign Up Form -->
+        <form id="auth-signup-form" class="auth-form">
+          <h3 class="auth-title">Create Account</h3>
+          <p class="auth-subtitle">Register to unlock resume PDF downloads</p>
+          
+          <div class="auth-message error-msg" id="signup-error" style="display: none;"></div>
+          <div class="auth-message success-msg" id="signup-success" style="display: none;"></div>
+          
+          <div class="auth-input-group">
+            <label for="signup-email">Email Address</label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-envelope input-icon"></i>
+              <input type="email" id="signup-email" placeholder="you@example.com" required autocomplete="username">
+            </div>
+          </div>
+          
+          <div class="auth-input-group">
+            <label for="signup-password">Password</label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-lock input-icon"></i>
+              <input type="password" id="signup-password" placeholder="Min. 6 characters" required autocomplete="new-password">
+            </div>
+          </div>
+          
+          <button type="submit" id="btn-submit-signup" class="btn btn-primary auth-submit-btn">
+            Sign Up
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript file -->
+  <script src="app.js"></script>
+</body>
+</html>
